@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>糧日記 — 未来の自分へ</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <h1 class="logo">📔 糧日記</h1>
+    <div class="streak-badge" id="streakBadge" title="連続記録日数">🔥 <span id="streakCount">0</span>日</div>
+  </div>
+  <nav class="tabs">
+    <button class="tab active" data-view="write">✍️ 書く</button>
+    <button class="tab" data-view="lookback">🌱 振り返る</button>
+    <button class="tab" data-view="capsule">⏳ タイムカプセル</button>
+    <button class="tab" data-view="stats">📊 統計</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ✍️ 書く -->
+  <section class="view active" id="view-write">
+    <div class="card prompt-card">
+      <div class="prompt-label">💡 今日の質問</div>
+      <div class="prompt-text" id="promptText"></div>
+      <button class="btn-ghost" id="anotherPrompt">別の質問にする</button>
+    </div>
+
+    <div class="card editor-card">
+      <div class="editor-header">
+        <input type="date" id="entryDate">
+        <span class="save-status" id="saveStatus"></span>
+      </div>
+
+      <div class="mood-row">
+        <span class="row-label">気分</span>
+        <div class="mood-buttons" id="moodButtons">
+          <button data-mood="1" title="最悪">😞</button>
+          <button data-mood="2" title="いまいち">😕</button>
+          <button data-mood="3" title="ふつう">😐</button>
+          <button data-mood="4" title="良い">🙂</button>
+          <button data-mood="5" title="最高">😄</button>
+        </div>
+        <span class="row-label">天気</span>
+        <div class="weather-buttons" id="weatherButtons">
+          <button data-weather="☀️" title="晴れ">☀️</button>
+          <button data-weather="⛅" title="くもり">⛅</button>
+          <button data-weather="🌧️" title="雨">🌧️</button>
+          <button data-weather="❄️" title="雪">❄️</button>
+        </div>
+      </div>
+
+      <textarea id="entryText" placeholder="今日あったこと、感じたこと、未来の自分に伝えたいことを書こう。"></textarea>
+
+      <div class="editor-footer">
+        <input type="text" id="entryTags" placeholder="タグ(カンマ区切り: 仕事, 運動, ごはん)">
+        <span class="char-count"><span id="charCount">0</span> 文字</span>
+      </div>
+    </div>
+
+    <div class="card flashback-card" id="flashbackCard">
+      <h2>🕰️ あの日の自分</h2>
+      <p class="hint">過去の同じ頃、自分はこんなことを書いていました。</p>
+      <div id="flashbackList"></div>
+    </div>
+  </section>
+
+  <!-- 🌱 振り返る -->
+  <section class="view" id="view-lookback">
+    <div class="card">
+      <h2>🌱 記録の草(直近1年)</h2>
+      <p class="hint">書いた日に色がつきます。色は気分の色。クリックでその日の日記へ。</p>
+      <div class="heatmap-wrap"><div class="heatmap" id="heatmap"></div></div>
+      <div class="heatmap-legend">
+        <span>😞</span>
+        <span class="cell mood-1"></span><span class="cell mood-2"></span><span class="cell mood-3"></span><span class="cell mood-4"></span><span class="cell mood-5"></span>
+        <span>😄</span>
+        <span class="legend-sep">|</span>
+        <span class="cell mood-0"></span><span>気分未記録</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🔍 過去の日記をさがす</h2>
+      <input type="search" id="searchInput" placeholder="キーワード・タグで検索(空欄で全件表示)">
+      <div class="entry-list" id="entryList"></div>
+    </div>
+  </section>
+
+  <!-- ⏳ タイムカプセル -->
+  <section class="view" id="view-capsule">
+    <div class="card">
+      <h2>⏳ 未来の自分へ手紙を書く</h2>
+      <p class="hint">開封日が来るまで、自分でも読めなくなります。</p>
+      <textarea id="capsuleText" placeholder="○ヶ月後の自分へ。今こんなことを考えています…"></textarea>
+      <div class="capsule-form-row">
+        <label>開封日 <input type="date" id="capsuleDate"></label>
+        <button class="btn-primary" id="buryCapsule">🕳️ 埋める</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📮 埋めたカプセル</h2>
+      <div id="capsuleList"></div>
+    </div>
+  </section>
+
+  <!-- 📊 統計 -->
+  <section class="view" id="view-stats">
+    <div class="stat-tiles" id="statTiles"></div>
+
+    <div class="card">
+      <h2>😊 気分のバランス</h2>
+      <div id="moodChart"></div>
+    </div>
+
+    <div class="card">
+      <h2>📅 月ごとの記録数(直近12ヶ月)</h2>
+      <div class="month-chart" id="monthChart"></div>
+    </div>
+
+    <div class="card">
+      <h2>🏷️ よく使うタグ</h2>
+      <div id="tagRanking"></div>
+    </div>
+
+    <div class="card">
+      <h2>💾 バックアップ</h2>
+      <p class="hint">データはこのブラウザの中だけに保存されます。ときどきエクスポートしておくと安心です。</p>
+      <div class="backup-row">
+        <button class="btn-primary" id="exportBtn">⬇️ エクスポート (JSON)</button>
+        <label class="btn-ghost import-label">⬆️ インポート<input type="file" id="importFile" accept=".json" hidden></label>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="js/app.js"></script>
+</body>
+</html>
